@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { RabbitMqService } from '../common/rabbitmq/rabbitmq.service';
@@ -44,6 +44,10 @@ export class OrdersService {
     const order = await this.orderModel.findById(id).exec();
     if (!order) throw new NotFoundException('Order not found');
 
+    if (!['PENDING', 'CONFIRMED'].includes(order.status)) {
+      throw new BadRequestException(`Cannot cancel order in status ${order.status}`);
+    }
+
     order.status = 'CANCELLED';
     await order.save();
 
@@ -55,6 +59,10 @@ export class OrdersService {
     });
 
     return order;
+  }
+
+  async getAllOrders(): Promise<OrderDocument[]> {
+    return this.orderModel.find().sort({ createdAt: -1 }).exec();
   }
 
   async markConfirmed(orderId: string): Promise<void> {

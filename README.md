@@ -58,10 +58,28 @@ Suggested event flow:
 docker compose up --build
 ```
 
-Services:
-- order-service: `http://localhost:3001`
-- inventory-service: `http://localhost:3002`
-- RabbitMQ UI: `http://localhost:15672`
-  - username: `guest`
-  - password: `guest`
+## Running tests
 
+Tests run inside Docker — no local Node.js required.
+
+```bash
+# Unit tests — mocked DB and RabbitMQ, fast
+docker compose --profile test run --rm --build inventory-test npm run test:unit
+
+# All tests
+docker compose --profile test run --rm --build inventory-test npm test
+```
+
+### What is tested
+
+**Unit tests** (`inventory.service.spec.ts`) — mock Mongoose and RabbitMQ, verify
+business logic in isolation:
+- Sufficient stock → `InventoryReserved` published
+- Insufficient stock → `InventoryRejected` published
+- Partial failure (second item fails) → `InventoryRejected`, no stock touched
+- Duplicate `OrderCreated` (RESERVED) → re-publishes, no DB writes
+- Duplicate `OrderCreated` (FAILED) → re-publishes rejected, no DB writes
+- Duplicate `OrderCreated` (RELEASED) → silent skip
+- Cancellation releases stock and marks reservation `RELEASED`
+- Duplicate `OrderCancelled` → stock restored only once
+- Cancellation with no RESERVED reservation → no-op

@@ -8,7 +8,8 @@
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main",
     "lint": "eslint \"src/**/*.ts\"",
-    "test": "jest"
+    "test": "jest",
+    "test:unit": "jest --testPathPattern=inventory.service.spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.2",
@@ -23,6 +24,15 @@
     "mongoose": "^8.6.3",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
+  },
+  "jest": {
+    "moduleFileExtensions": ["js", "json", "ts"],
+    "rootDir": "src",
+    "testRegex": ".*\\.spec\\.ts$",
+    "transform": {
+      "^.+\\.(t|j)s$": "ts-jest"
+    },
+    "testEnvironment": "node"
   },
   "devDependencies": {
     "@nestjs/cli": "^10.4.5",

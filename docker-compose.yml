@@ -91,3 +91,12 @@ services:
       NODE_ENV: development
     ports:
       - '3002:3002'
+
+  inventory-test:
+    build:
+      context: ./inventory-service
+      target: builder
+    command: npm test
+    profiles: ['test']
+    environment:
+      NODE_ENV: test

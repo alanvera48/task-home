@@ -20,4 +20,9 @@ export class OrdersController {
   cancel(@Param('id') id: string) {
     return this.ordersService.cancelOrder(id);
   }
+
+  @Get()
+  getAll() {
+    return this.ordersService.getAllOrders();
+  }
 }

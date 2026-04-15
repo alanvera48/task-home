@@ -6,6 +6,7 @@ import { RabbitMqModule } from './common/rabbitmq/rabbitmq.module';
 import { EventsModule } from './events/events.module';
 import { HealthModule } from './health/health.module';
 import { InventoryModule } from './inventory/inventory.module';
+import { SeedModule } from './seed/seed.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { InventoryModule } from './inventory/inventory.module';
     HealthModule,
     InventoryModule,
     EventsModule,
+    SeedModule,
   ],
 })
 export class AppModule {}
